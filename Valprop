@@ -1,0 +1,519 @@
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Heart, Sparkles, Music, VolumeX } from "lucide-react";
+
+const photos = ["/photo4.jpg", "/photo5.jpg", "/photo6.jpg"];
+const MUSIC_SRC = "/MysteryofLove.m4a";
+
+// Floating particles with varied shapes
+const FloatingMagic = () => {
+  const particles = Array.from({ length: 25 });
+  const shapes = ["❤️", "💕", "💖", "✨", "🌸", "💗", "🦋"];
+  
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+      {particles.map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute text-2xl opacity-60"
+          style={{
+            filter: "drop-shadow(0 0 8px rgba(236, 72, 153, 0.3))",
+          }}
+          initial={{
+            y: "110vh",
+            x: `${Math.random() * 100}vw`,
+            scale: Math.random() * 0.5 + 0.5,
+            rotate: Math.random() * 360,
+          }}
+          animate={{
+            y: "-10vh",
+            rotate: Math.random() * 360 + 360,
+          }}
+          transition={{
+            duration: Math.random() * 10 + 8,
+            repeat: Infinity,
+            delay: Math.random() * 5,
+            ease: "linear",
+          }}
+        >
+          {shapes[i % shapes.length]}
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
+// Epic confetti explosion
+const Confetti = () => {
+  const pieces = Array.from({ length: 120 });
+  const confettiShapes = ["🎉", "🎊", "✨", "💕", "🎀", "💝", "🌟"];
+  
+  return (
+    <div className="fixed inset-0 pointer-events-none z-50">
+      {pieces.map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute text-2xl"
+          initial={{ 
+            x: "50vw", 
+            y: "40vh", 
+            opacity: 1,
+            scale: 0,
+          }}
+          animate={{
+            x: `${Math.random() * 100}vw`,
+            y: `${Math.random() * 100 + 20}vh`,
+            rotate: Math.random() * 1440,
+            opacity: 0,
+            scale: [0, 1.5, 0.8, 0],
+          }}
+          transition={{ 
+            duration: 2.5 + Math.random() * 2,
+            ease: "easeOut",
+          }}
+        >
+          {confettiShapes[i % confettiShapes.length]}
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
+// Pulsing glow effect around the card
+const GlowEffect = () => (
+  <motion.div
+    className="absolute inset-0 rounded-3xl opacity-40 -z-10"
+    style={{
+      background: "radial-gradient(circle, rgba(236,72,153,0.4) 0%, transparent 70%)",
+    }}
+    animate={{
+      scale: [1, 1.05, 1],
+      opacity: [0.3, 0.5, 0.3],
+    }}
+    transition={{
+      duration: 3,
+      repeat: Infinity,
+      ease: "easeInOut",
+    }}
+  />
+);
+
+export default function ProposalSite() {
+  const [yes, setYes] = useState(false);
+  const [noClickCount, setNoClickCount] = useState(0);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const audioRef = useRef(null);
+  const noBtnRef = useRef(null);
+
+  useEffect(() => {
+    const startMusic = () => {
+      if (audioRef.current && !isMusicPlaying) {
+        audioRef.current.muted = false;
+        audioRef.current.play().catch(() => {});
+        setIsMusicPlaying(true);
+      }
+    };
+    
+    // Auto-play attempt on first interaction
+    const handleFirstInteraction = () => {
+      startMusic();
+      window.removeEventListener("click", handleFirstInteraction);
+      window.removeEventListener("touchstart", handleFirstInteraction);
+    };
+    
+    window.addEventListener("click", handleFirstInteraction);
+    window.addEventListener("touchstart", handleFirstInteraction);
+    
+    return () => {
+      window.removeEventListener("click", handleFirstInteraction);
+      window.removeEventListener("touchstart", handleFirstInteraction);
+    };
+  }, [isMusicPlaying]);
+
+  const toggleMusic = () => {
+    if (audioRef.current) {
+      if (isMusicPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play().catch(() => {});
+      }
+      setIsMusicPlaying(!isMusicPlaying);
+    }
+  };
+
+  const moveNoButtonFar = () => {
+    const btn = noBtnRef.current;
+    if (!btn) return;
+    
+    setNoClickCount(prev => prev + 1);
+    
+    const x = Math.random() * 70 + 10;
+    const y = Math.random() * 70 + 10;
+    btn.style.position = "fixed";
+    btn.style.left = `${x}vw`;
+    btn.style.top = `${y}vh`;
+    btn.style.transition = "all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)";
+  };
+
+  const noButtonMessages = [
+    "No 🙈",
+    "Wait... think again? 🥺",
+    "Are you sure? 💔",
+    "Really?? 😢",
+    "Please? 🥹",
+    "One more chance? 💕",
+    "Pretty please? 🌸",
+    "I'll cry 😭",
+  ];
+
+  return (
+    <div style={styles.page}>
+      <audio ref={audioRef} src={MUSIC_SRC} loop muted />
+      
+      {/* Music toggle button */}
+      <motion.button
+        onClick={toggleMusic}
+        style={styles.musicBtn}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+      >
+        {isMusicPlaying ? <Music size={20} /> : <VolumeX size={20} />}
+      </motion.button>
+      
+      <FloatingMagic />
+      <AnimatePresence>{yes && <Confetti />}</AnimatePresence>
+
+      <motion.div
+        initial={{ opacity: 0, scale: 0.8, y: 50 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ 
+          duration: 0.8,
+          type: "spring",
+          bounce: 0.4,
+        }}
+        style={{ position: "relative" }}
+      >
+        <GlowEffect />
+        
+        <motion.div 
+          style={styles.card}
+          whileHover={{ scale: 1.02 }}
+          transition={{ type: "spring", stiffness: 300 }}
+        >
+          <AnimatePresence mode="wait">
+            {!yes ? (
+              <motion.div
+                key="question"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.5 }}
+              >
+                {/* Photo gallery with hover effects */}
+                <div style={styles.photos}>
+                  {photos.map((src, i) => (
+                    <motion.div
+                      key={i}
+                      whileHover={{ scale: 1.1, rotate: i % 2 === 0 ? 5 : -5 }}
+                      transition={{ type: "spring", stiffness: 300 }}
+                      style={{ overflow: "hidden", borderRadius: 12 }}
+                    >
+                      <img 
+                        src={src} 
+                        alt="memory" 
+                        style={styles.photo}
+                      />
+                    </motion.div>
+                  ))}
+                </div>
+
+                {/* Animated heart icon */}
+                <motion.div 
+                  style={{ textAlign: "center", marginTop: 20 }}
+                  animate={{ 
+                    scale: [1, 1.2, 1],
+                  }}
+                  transition={{
+                    duration: 1.5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                >
+                  <Heart color="#ec4899" size={56} fill="#ec4899" />
+                </motion.div>
+
+                <motion.h2 
+                  style={styles.title}
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  Hey [Name] 💖
+                </motion.h2>
+
+                <motion.p 
+                  style={styles.text}
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.4 }}
+                >
+                  From random talks to inside jokes, from chaos to comfort, you
+                  somehow became my favorite part of every day.
+                  <br />
+                  <br />
+                  Every moment with you feels like magic, and I can't imagine my world without you in it.
+                  <br />
+                  <br />
+                  So I just wanted to ask you something simple...
+                </motion.p>
+
+                <motion.h3 
+                  style={styles.subtitle}
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.6 }}
+                >
+                  Will you be my Valentine forever? 🌸
+                </motion.h3>
+
+                <motion.div 
+                  style={styles.buttons}
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.8 }}
+                >
+                  <motion.button 
+                    style={styles.yesBtn} 
+                    onClick={() => setYes(true)}
+                    whileHover={{ 
+                      scale: 1.1,
+                      boxShadow: "0 10px 30px rgba(236, 72, 153, 0.5)",
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    animate={{
+                      boxShadow: [
+                        "0 5px 15px rgba(236, 72, 153, 0.3)",
+                        "0 8px 25px rgba(236, 72, 153, 0.5)",
+                        "0 5px 15px rgba(236, 72, 153, 0.3)",
+                      ],
+                    }}
+                    transition={{ 
+                      boxShadow: {
+                        duration: 2,
+                        repeat: Infinity,
+                      }
+                    }}
+                  >
+                    Yes! 💕
+                  </motion.button>
+                  
+                  <motion.button
+                    ref={noBtnRef}
+                    style={{
+                      ...styles.noBtn,
+                      fontSize: Math.max(14 - noClickCount, 10),
+                    }}
+                    onMouseEnter={moveNoButtonFar}
+                    onTouchStart={moveNoButtonFar}
+                    whileHover={{ scale: 0.9 }}
+                    animate={{
+                      rotate: noClickCount > 0 ? [0, -10, 10, -10, 0] : 0,
+                    }}
+                    transition={{
+                      rotate: {
+                        duration: 0.5,
+                      }
+                    }}
+                  >
+                    {noButtonMessages[Math.min(noClickCount, noButtonMessages.length - 1)]}
+                  </motion.button>
+                </motion.div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="answer"
+                initial={{ opacity: 0, scale: 0.8, rotateY: -90 }}
+                animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+                transition={{ 
+                  duration: 0.8,
+                  type: "spring",
+                  bounce: 0.5,
+                }}
+              >
+                <motion.div 
+                  style={{ textAlign: "center" }}
+                  animate={{ rotate: [0, 360] }}
+                  transition={{ duration: 2, ease: "easeInOut" }}
+                >
+                  <Sparkles color="#ec4899" size={64} fill="#ec4899" />
+                </motion.div>
+                
+                <motion.h2 
+                  style={{ ...styles.title, fontSize: 42, marginTop: 20 }}
+                  animate={{ 
+                    scale: [1, 1.1, 1],
+                  }}
+                  transition={{
+                    duration: 1,
+                    repeat: Infinity,
+                  }}
+                >
+                  YAYYY! 🥹❤️
+                </motion.h2>
+                
+                <motion.p 
+                  style={{ ...styles.text, fontSize: 16, lineHeight: 1.6 }}
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  You just made me the happiest person alive! 
+                  <br />
+                  <br />
+                  I promise to annoy you, support you, make you laugh, 
+                  and choose you every single day.
+                  <br />
+                  <br />
+                  Through every adventure, every quiet moment, and everything in between.
+                </motion.p>
+                
+                <motion.div
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.6 }}
+                >
+                  <p style={{ color: "#ec4899", marginTop: 20, fontSize: 16, fontWeight: 600 }}>
+                    Forever yours,
+                  </p>
+                  <p style={{ fontWeight: "bold", fontSize: 18, color: "#e11d48" }}>
+                    [Your Name] 🫶
+                  </p>
+                </motion.div>
+
+                <motion.div
+                  style={{ marginTop: 30 }}
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 1, type: "spring", bounce: 0.6 }}
+                >
+                  <div style={{
+                    background: "linear-gradient(135deg, #ec4899, #f43f5e)",
+                    borderRadius: 20,
+                    padding: "15px 20px",
+                    color: "white",
+                    fontWeight: 600,
+                  }}>
+                    ❤️ Happy Valentine's Day! ❤️
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}
+
+const styles = {
+  page: {
+    minHeight: "100vh",
+    background: "linear-gradient(135deg, #fce7f3, #fecdd3, #fbcfe8, #fda4af)",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+    overflow: "hidden",
+    position: "relative",
+  },
+  musicBtn: {
+    position: "fixed",
+    top: 20,
+    right: 20,
+    width: 50,
+    height: 50,
+    borderRadius: "50%",
+    background: "rgba(255, 255, 255, 0.9)",
+    border: "2px solid #ec4899",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
+    zIndex: 100,
+    color: "#ec4899",
+    boxShadow: "0 4px 15px rgba(0,0,0,0.1)",
+  },
+  card: {
+    background: "rgba(255, 255, 255, 0.95)",
+    backdropFilter: "blur(10px)",
+    borderRadius: 28,
+    padding: 32,
+    maxWidth: 420,
+    width: "100%",
+    textAlign: "center",
+    boxShadow: "0 25px 50px rgba(0,0,0,0.15), 0 0 0 1px rgba(236, 72, 153, 0.1)",
+    position: "relative",
+  },
+  photos: {
+    display: "grid",
+    gridTemplateColumns: "repeat(3, 1fr)",
+    gap: 8,
+    marginBottom: 10,
+  },
+  photo: {
+    width: "100%",
+    height: 90,
+    objectFit: "cover",
+    borderRadius: 12,
+    border: "2px solid rgba(236, 72, 153, 0.2)",
+  },
+  title: { 
+    color: "#e11d48",
+    fontSize: 32,
+    fontWeight: 800,
+    marginTop: 15,
+    marginBottom: 15,
+    textShadow: "2px 2px 4px rgba(0,0,0,0.05)",
+  },
+  subtitle: { 
+    color: "#f43f5e",
+    fontSize: 22,
+    fontWeight: 700,
+    marginTop: 20,
+    marginBottom: 20,
+  },
+  text: { 
+    color: "#555",
+    fontSize: 15,
+    lineHeight: 1.7,
+    marginTop: 10,
+  },
+  buttons: {
+    display: "flex",
+    justifyContent: "center",
+    gap: 15,
+    marginTop: 25,
+  },
+  yesBtn: {
+    background: "linear-gradient(135deg, #ec4899, #f43f5e)",
+    color: "white",
+    border: "none",
+    padding: "14px 32px",
+    borderRadius: 25,
+    cursor: "pointer",
+    fontSize: 16,
+    fontWeight: 700,
+    transition: "all 0.3s ease",
+  },
+  noBtn: {
+    background: "white",
+    border: "2px solid #ec4899",
+    color: "#ec4899",
+    padding: "14px 28px",
+    borderRadius: 25,
+    cursor: "pointer",
+    fontSize: 14,
+    fontWeight: 600,
+    transition: "all 0.3s ease",
+  },
+};
